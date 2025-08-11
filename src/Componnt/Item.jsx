@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { FaRegEdit } from "react-icons/fa";
 import { MdOutlineDelete } from "react-icons/md";
+import { ImCheckboxChecked } from "react-icons/im";
 
 const Item = () => {
     const [items, setItems] = useState([]);
@@ -8,8 +9,9 @@ const Item = () => {
     const [description, setDescription] = useState("");
     const [editItem, setEditItem] = useState(null);
 
+
     const addItem = () => {
-        const newItem = { title, description };
+        const newItem = { title, description, complected: false };
         const updatedList = [...items, newItem];
         setItems(updatedList);
         localStorage.setItem('list', JSON.stringify(updatedList));
@@ -29,6 +31,12 @@ const Item = () => {
         setDescription(items[id].description);
         setEditItem(id);
     };
+    const toggleComplete = (id) => {
+        const updatedList = [...items]
+        updatedList[id].complected = !updatedList[id].complected
+        setItems(updatedList)
+        localStorage.setItem('list', JSON.stringify(updatedList))
+    }
 
     const removeItem = (id) => {
         const updatedList = [...items];
@@ -46,6 +54,7 @@ const Item = () => {
         setDescription('');
         setEditItem(null);
     };
+
 
     return (
         <div className="container mx-auto p-6">
@@ -101,21 +110,27 @@ const Item = () => {
                         className="border border-gray-300 rounded-lg p-4 flex justify-between items-center shadow-sm hover:shadow-md transition"
                     >
                         <div>
-                            <h3 className="font-bold text-lg">{item.title}</h3>
-                            <p className="text-gray-600">{item.description}</p>
+                            <h3 className={item.complected ? `font-bold text-lg line-through` : `font-bold text-lg`}>{item.title}</h3>
+                            <p className={item.complected ? `text-gray-600 line-through` : `text-gray-600 `}>{item.description}</p>
                         </div>
                         <div className="flex gap-3">
                             <button
+                                disabled={item.complected === true}
                                 onClick={() => update(id)}
                                 className="text-blue-500 hover:text-blue-700 cursor-pointer"
                             >
                                 <FaRegEdit size={20} />
                             </button>
                             <button
+                                disabled={item.complected === true}
                                 onClick={() => removeItem(id)}
                                 className="text-red-500 hover:text-red-700 cursor-pointer"
                             >
                                 <MdOutlineDelete size={20} />
+                            </button>
+                            <button className={item.complected ? `text-green-500 hover:text-green-700 linethrough` : 'text-red-500 hover:text-red-700'}
+                                onClick={() => toggleComplete(id)}>
+                                <ImCheckboxChecked />
                             </button>
                         </div>
                     </div>
